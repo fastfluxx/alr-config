@@ -13,31 +13,18 @@ alr-game's NVIDIA driver is pinned by hand for a Pascal card
 ## Pending on the machines
 
 None of this is a code change -- it is work the repo cannot do for itself.
-State recorded 2026-08-20, verified on alr-work; the lines about the other two
-hosts are carried over and not re-checked.
+State recorded 2026-08-20; re-checked on alr-work 2026-12-10 (now running a
+nixpkgs 2026-12-06 generation). The lines about the other two hosts are carried
+over and not re-checked.
 
-- [ ] **Switch alr-home and alr-game.** alr-work is done -- generation 105
-  runs `b3yyix2zjsl4r3hsm26ivygj1j8kcpmy`, which is what `main` evaluated to at
-  the time, and `hyprctl binds` confirms the compositor reloaded rather than
-  keeping the old config in memory. The other two hosts have had nothing since
-  the ssh migration. `nixos-rebuild switch --flake .`
+- [ ] **Switch alr-home and alr-game.** alr-work is switched and current. As
+  of 2026-08-20 the other two hosts had had nothing since the ssh migration;
+  not re-checked since. `nixos-rebuild switch --flake .`
 
-- [ ] **Push `main`.** `origin/main` sits at `dc60049`. Unpushed: the five bug
-  fixes, the nm-applet/brightnessctl move, adb on alr-home, the screenshot
-  freeze fix, and the edits to this file. No count here on purpose -- it was
-  wrong last time, because the ssh migration, the home-manager fixes, mako and
-  the ESP change were pushed after the number was written down.
-  `git log origin/main..main` is the answer.
-
-- [ ] **Remount `/boot` on alr-work.** *Re-verified after the switch to
-  generation 105*: still mounted `fmask=0022,dmask=0022`, exactly as the
-  earlier note predicted -- switching does not remount an already-mounted
-  filesystem. Needs `mount -o remount /boot` or a reboot.
-
-- [ ] **Remove `~/.gitconfig` on each host.** *Re-verified on alr-work after
-  the switch*: `~/.config/git/config` now exists, but `git config
-  --show-origin --get user.email` still answers `file:/home/alr/.gitconfig`,
-  and the same for `core.excludesFile`. The two files happen to hold identical
+- [ ] **Remove `~/.gitconfig` on each host.** *Re-verified on alr-work
+  2026-12-10*: `~/.config/git/config` exists, but `git config --show-origin
+  --get user.email` still answers `file:/home/alr/.gitconfig`, and the same
+  for `core.excludesFile`. The two files happen to hold identical
   values, so nothing looks wrong -- which is why this can sit indefinitely
   with the declarative identity inert.
 
@@ -54,10 +41,10 @@ hosts are carried over and not re-checked.
   controller's state directory behind. Nothing deletes it -- keep it if the
   controller may come back elsewhere, otherwise remove it by hand.
 
-- [ ] **Re-test `SUPER + SHIFT + S` after the next switch.** The region grab
-  was tried on 2026-08-20 and captured nothing; the cause is fixed in the
-  tree but not yet on any machine. It is still the one path never confirmed
-  working by a human -- window and output modes have been.
+- [ ] **Re-test `SUPER + SHIFT + S`.** The region grab was tried on 2026-08-20
+  and captured nothing; the fix is in the tree, and alr-work has switched
+  since, so it can be tried there now. It is still the one path never
+  confirmed working by a human -- window and output modes have been.
 
 - [ ] **Still to look at on alr-work,** now that it is switched. Verified from
   the config rather than by eye, so each still wants a glance:
@@ -83,8 +70,8 @@ hosts are carried over and not re-checked.
   only desktop of the three.
 
 - [ ] **`common/home-manager/base.nix` contradicts itself about syntax
-  highlighting.** Line 89 sets `syntaxHighlighting.enable` for all three hosts,
-  and the comment above it says so. The longer comment at line 115 then says
+  highlighting.** Line 92 sets `syntaxHighlighting.enable` for all three hosts,
+  and the comment above it says so. The longer comment at line 118 then says
   highlighting "comes from `programs.zsh.syntaxHighlighting.enable`, which only
   alr-game sets" -- true before the option moved into this file, wrong now, and
   sitting twenty-six lines below the line that disproves it.
@@ -112,16 +99,20 @@ hosts are carried over and not re-checked.
   `url` and `urls`, so it is a swap, not an addition. The hash is unchanged, so
   it rebuilds nothing.
 
-- [ ] **Nothing records why `hyprland` does not follow `nixpkgs`.** The flake
-  gives `hyprland` its own nixpkgs, so two nixpkgs trees are locked and
-  evaluated (`nixpkgs` at 2026-08-09 for Hyprland, `nixpkgs_2` at 2026-08-16
-  for the hosts). That is correct and load-bearing: adding
-  `inputs.nixpkgs.follows = "nixpkgs"` would rebuild the compositor against a
-  different tree and miss every binary in `hyprland.cachix.org` -- the exact
-  cost `common/nixos/nix.nix` exists to avoid. But `flake.nix` says nothing
-  about it, and deduplicating that input is precisely the tidy-up a future
-  reader reaches for. Belongs as a comment at the input, next to the two other
-  settled decisions.
+- [ ] **`common/nixos/nix.nix` still describes Hyprland built from git.**
+  `7c3fd62` dropped the `hyprland` flake input, so the compositor now comes
+  from `nixpkgs` and is in cache.nixos.org. The comments (lines 6 and 17)
+  still say the flake tracks hyprwm/Hyprland from git, and the file still
+  adds `hyprland.cachix.org` to `extra-substituters` with its trusted key --
+  a cache that should no longer hold anything this flake builds. Either
+  remove the substituter and rewrite the comments, or record why it stays.
+
+- [ ] **Rider is disabled on both hosts.** After the 2026-12 flake update,
+  nixpkgs marks `rider-2026.2.4` insecure (CVE-2026-111497, CVE-2026-114938;
+  NixOS/nixpkgs#590447), which fails `nix flake check`. `pkgs.rider` is
+  commented out in both `alr-home/home-manager/home.nix` and
+  `alr-work/home-manager/home.nix`, and alr-home also has `jetbrains.jdk`
+  commented out. Re-enable once nixpkgs ships a fixed Rider.
 
 - [ ] **The lock screen and greeter backgrounds are two defaults that must
   match.** `local.hyprlock.background` and `local.sddmTheme.background` each
