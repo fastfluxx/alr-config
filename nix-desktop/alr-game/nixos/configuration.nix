@@ -26,6 +26,12 @@
     modesetting.enable = true;
     open = false; # Absolutely keep this false; open kernel modules do not support Pascal!
 
+    # Sets NVreg_PreserveVideoMemoryAllocations=1 *and* installs the
+    # nvidia-suspend/-hibernate/-resume units that save VRAM across sleep.
+    # The parameter on its own (as it used to be set, in kernelParams) makes
+    # the driver refuse to suspend, since nothing calls its procfs interface.
+    powerManagement.enable = true;
+
     # Manually construct the 580 legacy driver with explicit hashes.
     # This card is a GTX 1080 (Pascal), and 580 is the last branch
     # NVIDIA supports it on -- so the pin is the hardware talking, not
@@ -54,7 +60,6 @@
 
   boot.kernelParams = [
     "nvidia-drm.modeset=1"    # Required for Wayland
-    "nvidia.NVreg_PreserveVideoMemoryAllocations=1"  # Better suspend support
     "nvidia.NVreg_UsePageAttributeTable=1"
     "usbcore.autosuspend=-1"
     "split_lock_detect=warn"
