@@ -5,6 +5,10 @@
 let
   cfg = config.local.hypridle;
   lockEnabled = config.programs.hyprlock.enable;
+
+  # Hyprland 0.57 parses dispatch arguments as Lua, so the old
+  # `hyprctl dispatch dpms off` is a syntax error and does nothing.
+  dpms = action: "hyprctl dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
 in
 {
   options.local.hypridle = {
@@ -34,15 +38,15 @@ in
         }
         ++ [{
           timeout = cfg.dpmsTimeout;
-          on-timeout = "hyprctl dispatch dpms off";
-          on-resume = "hyprctl dispatch dpms on";
+          on-timeout = dpms "off";
+          on-resume = dpms "on";
         }];
     }
     // lib.optionalAttrs lockEnabled {
       general = {
         lock_cmd = "pidof hyprlock || hyprlock";
         before_sleep_cmd = "loginctl lock-session";
-        after_sleep_cmd = "hyprctl dispatch dpms on";
+        after_sleep_cmd = dpms "on";
       };
     };
   };
