@@ -59,7 +59,7 @@ in
     pkgs.openssl
     pkgs.ssh-tools
     # IDE
-    pkgs.jetbrains.rider
+    #pkgs.rider
     ## Rider stuff
     pkgs.dotnet-ef
     pkgs.jetbrains.jdk

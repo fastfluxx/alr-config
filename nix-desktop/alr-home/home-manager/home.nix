@@ -25,10 +25,10 @@ in
     # SSH
     pkgs.openssl
     # IDE
-    pkgs.jetbrains.rider
+    #pkgs.rider
     ## Rider stuff
     pkgs.dotnet-ef
-    pkgs.jetbrains.jdk
+    #pkgs.jetbrains.jdk
     dotnet
     # Android
     pkgs.android-tools
